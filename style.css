@@ -1,0 +1,33 @@
+body {
+  font-family: Tahoma, sans-serif;
+  background: #0f1720;
+  color: #fff;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+}
+h1, h2 { color: #ffd54a; }
+#matches > div {
+  background: #1b2733;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+button {
+  font-family: inherit;
+  background: #2c3e50;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 4px;
+  cursor: pointer;
+}
+button:hover { background: #3d566e; }
+button:disabled { opacity: 0.5; cursor: default; }
+#leaderboard {
+  background: #1b2733;
+  border-radius: 12px;
+  padding: 12px 32px;
+}
