@@ -22,12 +22,20 @@ button {
   border-radius: 8px;
   padding: 10px;
   margin: 4px;
-  cursor: pointer;
 }
-button:hover { background: #3d566e; }
-button:disabled { opacity: 0.5; cursor: default; }
+button:disabled { opacity: 0.5; }
 #leaderboard {
   background: #1b2733;
   border-radius: 12px;
   padding: 12px 32px;
+}
+#sponsor {
+  display: block;
+  background: #ffd54a;
+  color: #0f1720;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  font-weight: bold;
+  text-decoration: none;
 }
