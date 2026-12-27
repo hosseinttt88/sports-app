@@ -10,7 +10,7 @@ function showLeaderboard() {
   const players = [
     { name: "علی", score: 80 },
     { name: "سارا", score: 45 },
-    { name: "من", score: score }
+    { { name: (window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || "من").replace(/[<>&]/g, ""), score: score } }
   ];
   players.sort((a, b) => b.score - a.score);
   document.getElementById("leaderboard").innerHTML =
