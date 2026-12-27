@@ -44,8 +44,12 @@ function show(data) {
       box.appendChild(button);
     });
 
-    if (played) box.insertAdjacentHTML("beforeend",
-      `<p>انتخاب تو: ${labels[played.choice]} ${played.points > 0 ? "✅" : "❌"}</p>`);
+    if (played) {
+      let icon = "⏳";
+      if (played.result !== null) icon = played.choice === played.result ? "✅" : "❌";
+      box.insertAdjacentHTML("beforeend",
+        `<p>انتخاب تو: ${labels[played.choice]} ${icon}</p>`);
+    }
     list.appendChild(box);
   });
 }
