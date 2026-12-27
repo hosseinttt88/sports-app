@@ -25,6 +25,7 @@ matches.forEach(match => {
   box.innerHTML = `<p>${match.home} - ${match.away}</p>`;
   const labels = ["برد " + match.home, "مساوی", "برد " + match.away];
   const choices = [0, 1, 2].filter(i => match.odds[i] !== null);
+  const key = "played_" + match.home;
 
   choices.forEach(i => {
     const button = document.createElement("button");
@@ -38,11 +39,13 @@ matches.forEach(match => {
       box.querySelectorAll("button").forEach(b => b.disabled = true);
       box.insertAdjacentHTML("beforeend",
         `<p>نتیجه: ${labels[result]} ${win ? "✅" : "❌"}</p>`);
+      localStorage.setItem(key, box.innerHTML);
       showLeaderboard();
     };
     box.appendChild(button);
   });
 
+  if (localStorage.getItem(key)) box.innerHTML = localStorage.getItem(key);
   document.getElementById("matches").appendChild(box);
 });
 
