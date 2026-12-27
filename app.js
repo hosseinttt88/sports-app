@@ -6,11 +6,14 @@ const matches = [
 let score = Number(localStorage.getItem("score")) || 0;
 document.getElementById("score").textContent = score;
 
+const user = window.Telegram?.WebApp?.initDataUnsafe?.user;
+const myName = (user?.first_name || "من").replace(/[<>&]/g, "");
+
 function showLeaderboard() {
   const players = [
     { name: "علی", score: 80 },
     { name: "سارا", score: 45 },
-    { { name: (window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || "من").replace(/[<>&]/g, ""), score: score } }
+    { name: myName, score: score }
   ];
   players.sort((a, b) => b.score - a.score);
   document.getElementById("leaderboard").innerHTML =
@@ -27,7 +30,6 @@ matches.forEach(match => {
     const button = document.createElement("button");
     button.textContent = `${labels[i]} (${match.odds[i] / 10})`;
     button.onclick = () => {
-      // فعلاً نتیجه‌ی بازی تصادفی است
       const result = choices[Math.floor(Math.random() * choices.length)];
       const win = result === i;
       if (win) score += match.odds[i];
