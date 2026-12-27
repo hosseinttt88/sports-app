@@ -1,10 +1,5 @@
 const API = "https://rpzhhlyrtdwbhliokxce.supabase.co/functions/v1/api";
 const initData = window.Telegram?.WebApp?.initData || "";
-const matches = [
-  { id: "m1", home: "پرسپولیس", away: "استقلال", odds: [21, 30, 33] },
-  { id: "m2", home: "رئال مادرید", away: "بارسلونا", odds: [19, 35, 36] },
-  { id: "m3", home: "لیکرز", away: "سلتیکس", odds: [18, null, 20] }
-];
 
 async function send(matchId, choice) {
   const res = await fetch(API, {
@@ -14,7 +9,7 @@ async function send(matchId, choice) {
   });
   if (!res.ok) {
     document.getElementById("matches").textContent =
-      "خطا " + res.status + " - اپ را از داخل تلگرام باز کن";
+      "خطا " + res.status + " - اپ را ببند و دوباره از تلگرام باز کن";
     return;
   }
   show(await res.json());
@@ -27,16 +22,21 @@ function show(data) {
 
   const list = document.getElementById("matches");
   list.innerHTML = "";
-  matches.forEach(match => {
+  data.matches.forEach(match => {
+    const time = new Date(match.starts_at).toLocaleString("fa-IR", {
+      timeZone: "Asia/Tehran", month: "long", day: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    });
     const box = document.createElement("div");
-    box.innerHTML = `<p>${match.home} - ${match.away}</p>`;
+    box.innerHTML = `<p>${match.home} - ${match.away}</p>
+      <p>${time}${match.closed ? " 🔒 بسته شد" : ""}</p>`;
     const labels = ["برد " + match.home, "مساوی", "برد " + match.away];
     const played = data.mine.find(r => r.match_id === match.id);
 
     [0, 1, 2].filter(i => match.odds[i] !== null).forEach(i => {
       const button = document.createElement("button");
       button.textContent = `${labels[i]} (${match.odds[i] / 10})`;
-      button.disabled = Boolean(played);
+      button.disabled = Boolean(played) || match.closed;
       button.onclick = () => {
         box.querySelectorAll("button").forEach(b => b.disabled = true);
         send(match.id, i);
