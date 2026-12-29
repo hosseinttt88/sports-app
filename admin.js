@@ -80,3 +80,52 @@ show = data => {
   document.getElementById("rm").innerHTML = data.matches
     .map(m => `<option value="${m.id}">${m.home} - ${m.away}</option>`).join("");
 };
+let allMatches = [];
+const buildBeforeEdit = buildPanel;
+buildPanel = () => {
+  buildBeforeEdit();
+  const style = "width:100%;box-sizing:border-box;padding:10px;margin:4px 0;border-radius:8px";
+  const el = id => document.getElementById(id);
+
+  const pick = document.createElement("select");
+  pick.id = "em";
+  pick.style.cssText = style;
+  el("home").before(pick);
+
+  const save = document.createElement("button");
+  save.textContent = "ذخیره تغییرات بازی";
+  save.style.cssText = style;
+  el("add").after(save);
+
+  pick.onchange = () => {
+    const m = allMatches.find(x => x.id === pick.value);
+    if (!m) return;
+    el("home").value = m.home;
+    el("away").value = m.away;
+    ["oh", "od", "oa"].forEach((id, i) =>
+      el(id).value = m.odds[i] === null ? "" : m.odds[i] / 10);
+    el("when").value = new Date(Date.parse(m.starts_at) + 3.5 * 3600000)
+      .toISOString().slice(0, 16);
+  };
+
+  save.onclick = () => {
+    if (!pick.value) return;
+    const odd = id => el(id).value ? Math.round(Number(el(id).value) * 10) : null;
+    adminSend({
+      type: "editMatch", matchId: pick.value,
+      home: el("home").value, away: el("away").value,
+      oh: odd("oh"), od: odd("od"), oa: odd("oa"),
+      starts_at: el("when").value + "+03:30"
+    });
+  };
+};
+
+const showBeforeEdit = show;
+show = data => {
+  showBeforeEdit(data);
+  if (!data.isAdmin) return;
+  allMatches = data.matches;
+  document.getElementById("em").innerHTML =
+    `<option value="">انتخاب بازی برای ویرایش</option>` +
+    allMatches.map(m => `<option value="${m.id}">${m.home} - ${m.away}</option>`).join("");
+};
