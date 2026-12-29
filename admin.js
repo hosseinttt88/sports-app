@@ -1,0 +1,82 @@
+let panel = null;
+
+async function adminSend(admin) {
+  const res = await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ initData, admin })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    document.getElementById("msg").textContent = "خطا: " + data.error;
+    return;
+  }
+  show(data);
+  document.getElementById("msg").textContent = data.message || "";
+}
+
+function buildPanel() {
+  const toggle = document.createElement("button");
+  toggle.textContent = "⚙️ مدیریت";
+  toggle.style.width = "100%";
+  panel = document.createElement("div");
+  panel.style.display = "none";
+  toggle.onclick = () =>
+    panel.style.display = panel.style.display === "none" ? "" : "none";
+
+  panel.innerHTML = `
+    <p id="msg"></p>
+    <h2>بازی جدید</h2>
+    <input id="home" placeholder="تیم اول">
+    <input id="away" placeholder="تیم دوم">
+    <input id="oh" placeholder="ضریب تیم اول مثل 2.1" inputmode="decimal">
+    <input id="od" placeholder="ضریب مساوی (بسکتبال: خالی)" inputmode="decimal">
+    <input id="oa" placeholder="ضریب تیم دوم" inputmode="decimal">
+    <input id="when" type="datetime-local">
+    <button id="add">افزودن بازی</button>
+    <h2>ثبت نتیجه</h2>
+    <select id="rm"></select>
+    <select id="rr">
+      <option value="0">برد تیم اول</option>
+      <option value="1">مساوی</option>
+      <option value="2">برد تیم دوم</option>
+    </select>
+    <button id="save">ثبت نتیجه</button>
+    <h2>WinCoin</h2>
+    <input id="uid" placeholder="ID کاربر" inputmode="numeric">
+    <input id="amt" placeholder="مبلغ" inputmode="numeric">
+    <button id="dep">واریز</button>
+    <button id="wd">برداشت</button>`;
+
+  panel.querySelectorAll("input, select, button").forEach(el => {
+    el.style.cssText = "width:100%;box-sizing:border-box;padding:10px;margin:4px 0;border-radius:8px";
+  });
+  document.getElementById("sponsor").before(toggle, panel);
+
+  const val = id => document.getElementById(id).value.trim();
+  const odd = id => val(id) ? Math.round(Number(val(id)) * 10) : null;
+
+  document.getElementById("add").onclick = () => adminSend({
+    type: "addMatch", home: val("home"), away: val("away"),
+    oh: odd("oh"), od: odd("od"), oa: odd("oa"),
+    starts_at: val("when") + "+03:30"
+  });
+  document.getElementById("save").onclick = () => {
+    if (confirm("نتیجه ثبت شود؟"))
+      adminSend({ type: "setResult", matchId: val("rm"), result: Number(val("rr")) });
+  };
+  const coins = sign => adminSend({
+    type: "adjust", userId: Number(val("uid")), amount: sign * Number(val("amt"))
+  });
+  document.getElementById("dep").onclick = () => coins(1);
+  document.getElementById("wd").onclick = () => coins(-1);
+}
+
+const showBeforeAdmin = show;
+show = data => {
+  showBeforeAdmin(data);
+  if (!data.isAdmin) return;
+  if (!panel) buildPanel();
+  document.getElementById("rm").innerHTML = data.matches
+    .map(m => `<option value="${m.id}">${m.home} - ${m.away}</option>`).join("");
+};
