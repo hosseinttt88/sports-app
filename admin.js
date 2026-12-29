@@ -129,3 +129,16 @@ show = data => {
     `<option value="">انتخاب بازی برای ویرایش</option>` +
     allMatches.map(m => `<option value="${m.id}">${m.home} - ${m.away}</option>`).join("");
 };
+const buildBeforeDelete = buildPanel;
+buildPanel = () => {
+  buildBeforeDelete();
+  const del = document.createElement("button");
+  del.textContent = "🗑 حذف بازی انتخاب‌شده";
+  del.style.cssText = "width:100%;padding:10px;margin:4px 0;border-radius:8px;background:#c0392b";
+  document.getElementById("em").after(del);
+  del.onclick = () => {
+    const id = document.getElementById("em").value;
+    if (id && confirm("این بازی و شرط‌هایش حذف شود؟"))
+      adminSend({ type: "deleteMatch", matchId: id });
+  };
+};
