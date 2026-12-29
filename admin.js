@@ -151,3 +151,12 @@ buildPanel = () => {
   b.onclick = () => adminSend({ type: "import" });
   document.getElementById("msg").after(b);
 };
+const buildBeforeResults = buildPanel;
+buildPanel = () => {
+  buildBeforeResults();
+  const b = document.createElement("button");
+  b.textContent = "✅ دریافت نتیجه‌ها";
+  b.style.cssText = "width:100%;padding:10px;margin:4px 0;border-radius:8px;background:#2980b9";
+  b.onclick = () => adminSend({ type: "results" });
+  document.getElementById("msg").after(b);
+};
