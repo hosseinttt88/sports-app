@@ -142,3 +142,12 @@ buildPanel = () => {
       adminSend({ type: "deleteMatch", matchId: id });
   };
 };
+const buildBeforeImport = buildPanel;
+buildPanel = () => {
+  buildBeforeImport();
+  const b = document.createElement("button");
+  b.textContent = "⬇️ دریافت بازی‌های امروز و فردا";
+  b.style.cssText = "width:100%;padding:10px;margin:4px 0;border-radius:8px;background:#27ae60";
+  b.onclick = () => adminSend({ type: "import" });
+  document.getElementById("msg").after(b);
+};
