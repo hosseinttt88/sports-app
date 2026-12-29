@@ -81,3 +81,26 @@ function show(data) {
 }
 
 send();
+let tab = "open";
+const gameList = document.getElementById("matches");
+const bar = document.createElement("div");
+gameList.before(bar);
+
+function filterGames() {
+  Array.from(gameList.children).forEach(box => {
+    const isOpen = box.querySelector("input") !== null;
+    const isMine = box.textContent.includes("| مبلغ:");
+    box.style.display = (tab === "open" ? isOpen : isMine) ? "" : "none";
+  });
+}
+
+[["open", "بازی‌های باز"], ["mine", "شرط‌های من"]].forEach(([key, title]) => {
+  const b = document.createElement("button");
+  b.textContent = title;
+  b.style.width = "calc(50% - 6px)";
+  b.onclick = () => { tab = key; filterGames(); };
+  bar.appendChild(b);
+});
+
+const oldShow = show;
+show = data => { oldShow(data); filterGames(); };
