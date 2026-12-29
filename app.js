@@ -104,3 +104,12 @@ function filterGames() {
 
 const oldShow = show;
 show = data => { oldShow(data); filterGames(); };
+const oldFilter = filterGames;
+filterGames = () => {
+  oldFilter();
+  Array.from(bar.children).forEach((b, i) => {
+    const active = (i === 0) === (tab === "open");
+    b.style.background = active ? "#ffd54a" : "#2c3e50";
+    b.style.color = active ? "#0f1720" : "#fff";
+  });
+};
