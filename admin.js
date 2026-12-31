@@ -160,3 +160,15 @@ buildPanel = () => {
   b.onclick = () => adminSend({ type: "results" });
   document.getElementById("msg").after(b);
 };
+const buildBeforeSuspend = buildPanel;
+buildPanel = () => {
+  buildBeforeSuspend();
+  const b = document.createElement("button");
+  b.textContent = "🔒 بستن / باز کردن موقت";
+  b.style.cssText = "width:100%;padding:10px;margin:4px 0;border-radius:8px;background:#e67e22";
+  b.onclick = () => {
+    const id = document.getElementById("em").value;
+    if (id) adminSend({ type: "suspend", matchId: id });
+  };
+  document.getElementById("em").after(b);
+};
